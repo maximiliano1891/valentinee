@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Regalo Especial</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+        }
+
+        .button-container {
+            transition: all 0.5s ease;
+        }
+
+        .btn-primary {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-2px);
+        }
+
+        .ticket {
+            display: none;
+            background: white;
+            border: 3px dashed #ff6b6b;
+            border-radius: 15px;
+            padding: 50px 40px;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .ticket.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5) rotate(-5deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .ticket-header {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .ticket-content {
+            color: #333;
+            font-size: 20px;
+            line-height: 1.8;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .ticket-footer {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dashed #ff6b6b;
+            font-size: 24px;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .hearts {
+            position: absolute;
+            font-size: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .heart1 { top: -40px; left: -40px; animation-delay: 0s; }
+        .heart2 { top: -40px; right: -40px; animation-delay: 1s; }
+        .heart3 { bottom: -40px; left: 50%; animation-delay: 2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            position: absolute;
+            animation: confettiFall 3s linear;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .btn-download {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-download:active {
+            transform: translateY(-1px);
+        }
+
+        .barcode-section {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            border-top: 2px dashed #ff6b6b;
+        }
+
+        .barcode-container {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        #barcode {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="button-container" id="buttonContainer">
+            <button class="btn-primary" id="mainButton" onclick="revelarBoleto()">
+                Presione aquí
+            </button>
+        </div>
+
+        <div class="ticket" id="ticket">
+            <div class="hearts heart1">❤️</div>
+            <div class="hearts heart2">💕</div>
+            <div class="hearts heart3">💖</div>
+            
+            <div class="ticket-header">
+                🎫 BOLETO ESPECIAL 🎫
+            </div>
+            
+            <div class="ticket-content">
+                <p><strong>Esto vale por:</strong></p>
+                <p>🌹 Un beso 💋</p>
+                <p>y</p>
+                <p>🎁 Un regalo especial 🎁</p>
+                <br>
+                <p style="font-size: 16px; color: #666;">
+                    Consérvelo y entréguelo cuando su regalo esté listo para recibir.
+                </p>
+            </div>
+            
+            <div class="ticket-footer">
+                ❤️ Te amo ❤️
+            </div>
+
+            <div class="barcode-section">
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Código de validación:</p>
+                <div class="barcode-container">
+                    <svg id="barcode"></svg>
+                </div>
+            </div>
+
+            <button class="btn-download" onclick="descargarPDF()">
+                📥 Descargar Boleto PDF
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function revelarBoleto() {
+            const buttonContainer = document.getElementById('buttonContainer');
+            const ticket = document.getElementById('ticket');
+            
+            // Ocultar el botón con animación
+            buttonContainer.style.opacity = '0';
+            buttonContainer.style.transform = 'scale(0.5)';
+            
+            // Crear confetti
+            crearConfetti();
+            
+            // Mostrar el boleto después de un pequeño delay
+            setTimeout(() => {
+                buttonContainer.style.display = 'none';
+                ticket.classList.add('show');
+                
+                // Generar código de barras
+                generarCodigoBarras();
+            }, 300);
+        }
+
+        function generarCodigoBarras() {
+            // Generar un código único basado en la fecha
+            const fecha = new Date();
+            const codigo = 'LOVE' + fecha.getFullYear() + 
+                          String(fecha.getMonth() + 1).padStart(2, '0') + 
+                          String(fecha.getDate()).padStart(2, '0') + 
+                          String(fecha.getHours()).padStart(2, '0') + 
+                          String(fecha.getMinutes()).padStart(2, '0');
+            
+            JsBarcode("#barcode", codigo, {
+                format: "CODE128",
+                width: 2,
+                height: 80,
+                displayValue: true,
+                fontSize: 14,
+                margin: 10
+            });
+        }
+
+        function crearConfetti() {
+            const colors = ['#ff6b6b', '#feca57', '#ff9ff3', '#48dbfb', '#1dd1a1'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function descargarPDF() {
+            const ticket = document.getElementById('ticket');
+            const button = ticket.querySelector('.btn-download');
+            const hearts = ticket.querySelectorAll('.hearts');
+            
+            // Ocultar solo el botón de descarga y los corazones
+            button.style.display = 'none';
+            hearts.forEach(heart => heart.style.display = 'none');
+            
+            // Asegurar opacidad total temporalmente
+            const originalOpacity = ticket.style.opacity;
+            ticket.style.opacity = '1';
+            
+            const options = {
+                margin: [5, 5, 5, 5],
+                filename: 'boleto_especial.pdf',
+                image: { 
+                    type: 'jpeg', 
+                    quality: 1.0
+                },
+                html2canvas: { 
+                    scale: 4,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    removeContainer: true,
+                    imageTimeout: 0,
+                    allowTaint: false
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait',
+                    compress: false
+                }
+            };
+            
+            html2pdf().set(options).from(ticket).save().then(() => {
+                // Restaurar estado original
+                button.style.display = 'block';
+                hearts.forEach(heart => heart.style.display = 'block');
+                ticket.style.opacity = originalOpacity;
+            });
+        }
+    </script>
+</body>
+</html>
